@@ -1,0 +1,21 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tesla登録</title>
+<body style="font-family:sans-serif;padding:20px">
+<h2>Tesla Fleet API 地域登録</h2>
+<p>Client Secretを貼ってボタンを押してください。SecretはこのページからTeslaへ直接送られ、保存されません。</p>
+<input id="s" type="password" style="width:100%;padding:12px" placeholder="ta-secret....">
+<button id="b" style="width:100%;padding:14px;margin-top:12px">登録する</button>
+<pre id="o" style="white-space:pre-wrap"></pre>
+<script>
+document.getElementById('b').onclick=async()=>{
+ const o=document.getElementById('o');o.textContent='実行中…';
+ try{
+  const body=new URLSearchParams({grant_type:'client_credentials',client_id:'3aca34ac-5fe1-4dda-82bd-7c8728ae0c9a',client_secret:document.getElementById('s').value.trim(),audience:'https://fleet-api.prd.na.vn.cloud.tesla.com',scope:'openid vehicle_device_data vehicle_location vehicle_cmds vehicle_charging_cmds'});
+  const r=await fetch('https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+  const d=await r.json();o.textContent='token: '+r.status;
+  if(!d.access_token){o.textContent+='\n'+JSON.stringify(d);return;}
+  const r2=await fetch('https://fleet-api.prd.na.vn.cloud.tesla.com/api/1/partner_accounts',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+d.access_token},body:JSON.stringify({domain:'maro-garage.github.io'})});
+  o.textContent+='\nregister: '+r2.status+'\n'+await r2.text();
+ }catch(e){o.textContent='エラー: '+e;}
+};
+</script></body></html>
